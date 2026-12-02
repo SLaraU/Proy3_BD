@@ -1,0 +1,133 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Perfil de reputación",
+    "required": [
+      "_id",
+      "nombre",
+      "universidad",
+      "roles",
+      "resumen_conductor",
+      "resumen_pasajero"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "_id": {
+        "bsonType": "int",
+        "minimum": 1
+      },
+      "nombre": {
+        "bsonType": "string",
+        "minLength": 1,
+        "maxLength": 131
+      },
+      "universidad": {
+        "bsonType": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "zona": {
+        "enum": [
+          "Usaquén",
+          "Chapinero",
+          "Santa Fe",
+          "San Cristóbal",
+          "Usme",
+          "Tunjuelito",
+          "Bosa",
+          "Kennedy",
+          "Fontibón",
+          "Engativá",
+          "Suba",
+          "Barrios Unidos",
+          "Teusaquillo",
+          "Los Mártires",
+          "Antonio Nariño",
+          "Puente Aranda",
+          "La Candelaria",
+          "Rafael Uribe Uribe",
+          "Ciudad Bolívar",
+          "Sumapaz"
+        ]
+      },
+      "roles": {
+        "bsonType": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "conductor",
+            "pasajero"
+          ]
+        }
+      },
+      "resumen_conductor": {
+        "bsonType": "object",
+        "additionalProperties": false,
+        "required": [
+          "promedio",
+          "total_resenas",
+          "total_respondidas"
+        ],
+        "properties": {
+          "promedio": {
+            "bsonType": [
+              "double",
+              "int"
+            ],
+            "minimum": 0,
+            "maximum": 5
+          },
+          "total_resenas": {
+            "bsonType": "int",
+            "minimum": 0
+          },
+          "total_respondidas": {
+            "bsonType": "int",
+            "minimum": 0
+          }
+        }
+      },
+      "resumen_pasajero": {
+        "bsonType": "object",
+        "additionalProperties": false,
+        "required": [
+          "promedio",
+          "total_calificaciones"
+        ],
+        "properties": {
+          "promedio": {
+            "bsonType": [
+              "double",
+              "int"
+            ],
+            "minimum": 0,
+            "maximum": 5
+          },
+          "total_calificaciones": {
+            "bsonType": "int",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  },
+  "$or": [
+    {
+      "roles": {
+        "$ne": "conductor"
+      }
+    },
+    {
+      "zona": {
+        "$exists": true
+      }
+    }
+  ],
+  "$expr": {
+    "$lte": [
+      "$resumen_conductor.total_respondidas",
+      "$resumen_conductor.total_resenas"
+    ]
+  }
+}

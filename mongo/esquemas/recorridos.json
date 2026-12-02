@@ -1,0 +1,80 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Recorrido completado (copia de VIAJES)",
+    "required": [
+      "_id",
+      "id_conductor",
+      "placa",
+      "fecha_hora_salida",
+      "zona_origen",
+      "pasajeros"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "_id": {
+        "bsonType": "int",
+        "minimum": 1
+      },
+      "id_conductor": {
+        "bsonType": "int",
+        "minimum": 1
+      },
+      "placa": {
+        "bsonType": "string",
+        "pattern": "^[A-Z]{3}[0-9]{3}$"
+      },
+      "fecha_hora_salida": {
+        "bsonType": "date"
+      },
+      "zona_origen": {
+        "enum": [
+          "Usaquén",
+          "Chapinero",
+          "Santa Fe",
+          "San Cristóbal",
+          "Usme",
+          "Tunjuelito",
+          "Bosa",
+          "Kennedy",
+          "Fontibón",
+          "Engativá",
+          "Suba",
+          "Barrios Unidos",
+          "Teusaquillo",
+          "Los Mártires",
+          "Antonio Nariño",
+          "Puente Aranda",
+          "La Candelaria",
+          "Rafael Uribe Uribe",
+          "Ciudad Bolívar",
+          "Sumapaz"
+        ]
+      },
+      "pasajeros": {
+        "bsonType": "array",
+        "maxItems": 6,
+        "uniqueItems": true,
+        "items": {
+          "bsonType": "int",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "$expr": {
+    "$not": [
+      {
+        "$in": [
+          "$id_conductor",
+          {
+            "$ifNull": [
+              "$pasajeros",
+              []
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

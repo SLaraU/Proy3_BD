@@ -1,0 +1,180 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Reseña de pasajero a conductor",
+    "required": [
+      "_id",
+      "id_viaje",
+      "id_conductor",
+      "pasajero",
+      "calificacion",
+      "comentario",
+      "fecha_creacion",
+      "estado",
+      "votos_utiles"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "_id": {
+        "bsonType": "objectId"
+      },
+      "id_viaje": {
+        "bsonType": "int",
+        "minimum": 1
+      },
+      "id_conductor": {
+        "bsonType": "int",
+        "minimum": 1
+      },
+      "pasajero": {
+        "bsonType": "object",
+        "required": [
+          "id_estudiante",
+          "nombre"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id_estudiante": {
+            "bsonType": "int",
+            "minimum": 1
+          },
+          "nombre": {
+            "bsonType": "string",
+            "minLength": 1,
+            "maxLength": 131
+          }
+        }
+      },
+      "calificacion": {
+        "bsonType": "int",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "comentario": {
+        "bsonType": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      },
+      "fecha_creacion": {
+        "bsonType": "date"
+      },
+      "fecha_edicion": {
+        "bsonType": "date"
+      },
+      "estado": {
+        "enum": [
+          "publicada",
+          "destacada",
+          "eliminada"
+        ]
+      },
+      "votos_utiles": {
+        "bsonType": "int",
+        "minimum": 0
+      },
+      "respuesta": {
+        "bsonType": "object",
+        "required": [
+          "texto",
+          "fecha"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "texto": {
+            "bsonType": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "fecha": {
+            "bsonType": "date"
+          },
+          "fecha_edicion": {
+            "bsonType": "date"
+          }
+        }
+      },
+      "eliminacion": {
+        "bsonType": "object",
+        "required": [
+          "por",
+          "fecha"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "por": {
+            "enum": [
+              "pasajero",
+              "conductor"
+            ]
+          },
+          "fecha": {
+            "bsonType": "date"
+          },
+          "motivo": {
+            "bsonType": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  },
+  "$or": [
+    {
+      "estado": "eliminada",
+      "eliminacion": {
+        "$exists": true
+      }
+    },
+    {
+      "estado": {
+        "$ne": "eliminada"
+      },
+      "eliminacion": {
+        "$exists": false
+      }
+    }
+  ],
+  "$expr": {
+    "$and": [
+      {
+        "$ne": [
+          "$pasajero.id_estudiante",
+          "$id_conductor"
+        ]
+      },
+      {
+        "$gte": [
+          {
+            "$ifNull": [
+              "$fecha_edicion",
+              "$fecha_creacion"
+            ]
+          },
+          "$fecha_creacion"
+        ]
+      },
+      {
+        "$gte": [
+          {
+            "$ifNull": [
+              "$respuesta.fecha",
+              "$fecha_creacion"
+            ]
+          },
+          "$fecha_creacion"
+        ]
+      },
+      {
+        "$gte": [
+          {
+            "$ifNull": [
+              "$eliminacion.fecha",
+              "$fecha_creacion"
+            ]
+          },
+          "$fecha_creacion"
+        ]
+      }
+    ]
+  }
+}
